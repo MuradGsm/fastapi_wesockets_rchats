@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>WebSocket Echo</title>
+  </head>
+  <body>
+    <h2>🧪 FastAPI WebSocket</h2>
+
+    <input id="msg" placeholder="Введите сообщение" />
+    <button onclick="send()">Отправить</button>
+    <pre id="log"></pre>
+
+    <script>
+      const log = document.getElementById("log");
+      let socket; // Объявляем здесь
+
+      let username = prompt("Введите ваше имя:");
+
+      window.onload = () => {
+        socket = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+
+        socket.onopen = () => {
+          socket.send(username);
+          log.textContent += `[✓] Подключено как ${username}\n`;
+        };
+
+        socket.onmessage = (event) => {
+          if (event.data.startsWith("[SERVER]")) {
+            log.textContent += "\n" + event.data + "\n";
+          } else {
+            log.textContent += event.data + "\n";
+          }
+        };
+
+
+        socket.onclose = () => {
+          log.textContent += "[x] Соединение закрыто\n";
+        };
+      };
+
+      function send() {
+        const msg = document.getElementById("msg").value;
+        socket.send(msg);
+        log.textContent += `Вы: ${msg}\n`;
+        document.getElementById("msg").value = "";
+      }
+
+    </script>
+  </body>
+</html>
+
